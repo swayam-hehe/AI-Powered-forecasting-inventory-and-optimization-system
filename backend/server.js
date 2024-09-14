@@ -20,3 +20,26 @@ function loadEnvFile(filePath) {
         if (!trimmed || trimmed.startsWith('#')) return;
         const idx = trimmed.indexOf('=');
         if (idx === -1) return;
+        const key = trimmed.slice(0, idx).trim();
+        const value = trimmed.slice(idx + 1).trim();
+        if (!process.env[key]) {
+            process.env[key] = value;
+        }
+    });
+}
+
+loadEnvFile(path.join(__dirname, '.env.local'));
+loadEnvFile(path.join(__dirname, '.env'));
+
+app.use(cors());
+app.use(express.json());
+
+// API Routes
+app.use('/api', mlRoutes);
+app.use('/api/recommendations', recommendationRoutes);
+
+
+const PORT = process.env.PORT || 3001;
+app.listen(PORT, () => {
+    console.log(`Backend API Server running on http://localhost:${PORT}`);
+});
