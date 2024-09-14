@@ -38,3 +38,44 @@ export const mlService = {
                 errorOutput += data.toString();
                 console.error(data.toString());
             });
+
+            pythonProcess.on('close', (code) => {
+                if (code !== 0) {
+                    console.error(`[ML Service] Script exited with code ${code}`);
+                    return reject({ error: 'Model training failed', details: errorOutput });
+                }
+                console.log(`[ML Service] Script finished successfully.`);
+                resolve({ success: true, message: 'Training completed successfully', output });
+            });
+        });
+    },
+
+    runCheckoutVision: (imagePath) => {
+        return new Promise((resolve, reject) => {
+            const pythonExecutable =
+                process.env.CHECKOUT_VISION_PYTHON || defaultCheckoutVisionPython;
+
+            console.log(`[ML Service] Running checkout vision for: ${imagePath}`);
+            const pythonProcess = spawn(pythonExecutable, [checkoutVisionScript, imagePath]);
+            let output = '';
+            let errorOutput = '';
+            let didTimeout = false;
+
+            const timeout = setTimeout(() => {
+                didTimeout = true;
+                pythonProcess.kill();
+            }, checkoutVisionTimeoutMs);
+
+            pythonProcess.stdout.on('data', (data) => {
+                output += data.toString();
+            });
+
+            pythonProcess.stderr.on('data', (data) => {
+                errorOutput += data.toString();
+                console.error(data.toString());
+            });
+
+            pythonProcess.on('error', (error) => {
+                clearTimeout(timeout);
+                reject({
+                    error: 'Checkout vision process failed to start',
