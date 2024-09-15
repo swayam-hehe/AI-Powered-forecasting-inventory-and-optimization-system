@@ -79,3 +79,43 @@ export const mlService = {
                 clearTimeout(timeout);
                 reject({
                     error: 'Checkout vision process failed to start',
+                    details: error.message,
+                });
+            });
+
+            pythonProcess.on('close', (code) => {
+                clearTimeout(timeout);
+                let parsedOutput = null;
+
+                try {
+                    parsedOutput = JSON.parse(output);
+                } catch (error) {
+                    parsedOutput = null;
+                }
+
+                if (didTimeout) {
+                    return reject({
+                        error: 'Checkout vision inference timed out',
+                        details: `The Python inference process exceeded ${checkoutVisionTimeoutMs} ms.`,
+                    });
+                }
+
+                if (code !== 0) {
+                    return reject({
+                        error: parsedOutput?.error || 'Checkout vision inference failed',
+                        details: errorOutput || output,
+                    });
+                }
+
+                if (!parsedOutput?.success) {
+                    return reject({
+                        error: parsedOutput?.error || 'Checkout vision inference failed',
+                        details: errorOutput || output,
+                    });
+                }
+
+                resolve(parsedOutput.data);
+            });
+        });
+    }
+};
