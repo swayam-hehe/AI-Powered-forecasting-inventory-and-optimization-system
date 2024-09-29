@@ -417,3 +417,422 @@ const DashboardPage = () => {
         title: 'Stock Rebalancing',
         icon: ArrowRightLeft,
         accent: 'text-yellow-400',
+        border: 'border-yellow-500/30',
+        badge: 'Priority',
+        route: '/control-tower/stock-rebalancing',
+        summary: stockKpis.summary?.insight || firstText(stockKpis.topRecommendation?.explanation, 'No active rebalancing recommendation.'),
+        metrics: [
+          { label: 'Recommendations', value: stockKpis.total },
+          { label: 'High priority', value: stockKpis.highPriority },
+          { label: 'Top SKU', value: firstText(stockKpis.topRecommendation?.marketingName, stockKpis.topRecommendation?.sku) },
+        ],
+      },
+      {
+        title: 'Operational Alerts',
+        icon: Bell,
+        accent: 'text-red-400',
+        border: 'border-red-500/30',
+        badge: 'Live',
+        route: '/control-tower/alerts',
+        summary: firstText(recentAlert?.description, 'No active operational alerts.'),
+        metrics: [
+          { label: 'Alerts', value: alertKpis.total },
+          { label: 'Critical', value: alertKpis.critical },
+          { label: 'Source', value: firstText(recentAlert?.source, recentAlert?.type) },
+        ],
+      },
+      {
+        title: 'Inventory Risks',
+        icon: AlertTriangle,
+        accent: 'text-orange-400',
+        border: 'border-orange-500/30',
+        badge: 'Risk',
+        route: '/control-tower/inventory-risk',
+        summary: firstText(recentRisk?.ai_insight, recentRisk?.driver_reason, 'No inventory risk loaded yet.'),
+        metrics: [
+          { label: 'Risks', value: inventoryKpis.total },
+          { label: 'Shortage', value: inventoryKpis.shortage },
+          { label: 'Spoilage', value: inventoryKpis.spoilage },
+        ],
+      },
+      {
+        title: 'Demand Forecast',
+        icon: LineChart,
+        accent: 'text-indigo-400',
+        border: 'border-indigo-500/30',
+        badge: '7-Day',
+        route: '/control-tower/forecast-engine',
+        summary: `${forecastKpis.recordCount} forecast rows with peak demand on ${forecastKpis.peakDay}.`,
+        metrics: [
+          { label: 'Predicted units', value: currency.format(forecastKpis.totalPredicted) },
+          { label: 'Peak day', value: forecastKpis.peakDay },
+          { label: 'Peak volume', value: currency.format(forecastKpis.peakVolume) },
+        ],
+      },
+      {
+        title: 'Event Intelligence',
+        icon: Calendar,
+        accent: 'text-purple-400',
+        border: 'border-purple-500/30',
+        badge: 'Signal',
+        route: '/control-tower/event-intelligence',
+        summary: firstText(eventKpis.topEvent?.title, eventKpis.topEvent?.event_name, 'No upcoming events loaded.'),
+        metrics: [
+          { label: 'Active events', value: eventKpis.total },
+          { label: 'Category links', value: eventKpis.impactedCategories },
+          { label: 'Location', value: firstText(eventKpis.topEvent?.cities?.city_name, selectedCityName) },
+        ],
+      },
+      {
+        title: 'Trend Intelligence',
+        icon: TrendingUp,
+        accent: 'text-pink-400',
+        border: 'border-pink-500/30',
+        badge: 'Momentum',
+        route: '/control-tower/trend-intelligence',
+        summary: firstText(trendKpis.topTrend?.categories?.category_name, trendKpis.topTrend?.trend_memo, 'Trend momentum loaded from live signals.'),
+        metrics: [
+          { label: 'Signals', value: trendKpis.total },
+          { label: 'Avg score', value: Math.round(trendKpis.avgScore) },
+          { label: 'Top score', value: asNumber(trendKpis.topTrend?.trend_score) },
+        ],
+      },
+      {
+        title: 'Weather Intelligence',
+        icon: Cloud,
+        accent: 'text-sky-400',
+        border: 'border-sky-500/30',
+        badge: 'Forecast',
+        route: '/control-tower/weather-intelligence',
+        summary: weatherKpis.advisory,
+        metrics: [
+          { label: 'Forecast days', value: weatherKpis.total },
+          { label: 'Hotspot', value: firstText(weatherKpis.hottest?.weather_condition, weatherKpis.hottest?.forecast_date) },
+          { label: 'Rain risk', value: firstText(weatherKpis.wettest?.precipitation, '0') },
+        ],
+      },
+      {
+        title: 'Store Transactions',
+        icon: Clock,
+        accent: 'text-fuchsia-400',
+        border: 'border-fuchsia-500/30',
+        badge: 'Feed',
+        route: null,
+        summary: `${checkoutKpis.latestTransactions.length} recent transactions from ${checkoutKpis.busiestLane}.`,
+        metrics: [
+          { label: 'Recent txns', value: checkoutKpis.latestTransactions.length },
+          { label: 'Top lane', value: checkoutKpis.busiestLane },
+          { label: 'Latest total', value: formatCurrency(checkoutKpis.topTransaction?.total) },
+        ],
+      },
+    ];
+  }, [alertKpis, checkoutKpis, eventKpis, forecastKpis, healthKpis, inventoryKpis, logisticsKpis, selectedCityName, stockKpis, trendKpis, vendorKpis, weatherKpis]);
+
+  const overviewKpis = useMemo(() => {
+    return [
+      {
+        label: 'Operations Health',
+        value: healthKpis.score ? `${healthKpis.score}/100` : 'N/A',
+        note: healthKpis.status,
+        icon: Activity,
+        accent: 'text-green-400',
+      },
+      {
+        label: 'Open Alerts',
+        value: alertKpis.total,
+        note: `${alertKpis.critical} critical`,
+        icon: Bell,
+        accent: 'text-red-400',
+      },
+      {
+        label: 'Rebalance Queue',
+        value: stockKpis.total,
+        note: `${stockKpis.highPriority} high priority`,
+        icon: ArrowRightLeft,
+        accent: 'text-yellow-400',
+      },
+      {
+        label: 'Billing Volume',
+        value: checkoutKpis.transactionCount,
+        note: formatCurrency(checkoutKpis.totalSales),
+        icon: ShoppingCart,
+        accent: 'text-blue-400',
+      },
+      {
+        label: 'Demand Forecast',
+        value: currency.format(forecastKpis.totalPredicted),
+        note: `${forecastKpis.recordCount} rows`,
+        icon: LineChart,
+        accent: 'text-indigo-400',
+      },
+      {
+        label: 'Inventory Risks',
+        value: inventoryKpis.total,
+        note: `${inventoryKpis.shortage} shortage`,
+        icon: AlertTriangle,
+        accent: 'text-orange-400',
+      },
+    ];
+  }, [alertKpis, checkoutKpis, forecastKpis, healthKpis, inventoryKpis, stockKpis]);
+
+  return (
+    <div className="flex min-h-screen bg-background text-foreground font-sans selection:bg-blue-500/30">
+      <Sidebar />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 border-b border-sidebar-border bg-sidebar/95 backdrop-blur-md">
+          <div className="flex h-16 items-center justify-between gap-4 px-4 md:px-6">
+            <h1 className="text-xl font-bold tracking-tight text-foreground md:text-2xl">Warehouse Operations Dashboard</h1>
+
+            <ThemeToggle />
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-[1700px] space-y-8 p-6 pt-8 lg:pt-10">
+          <section className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {overviewKpis.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Card key={item.label} className="border-[#333] bg-[#111]">
+                  <CardContent className="p-5">
+                    <div className="mb-2 flex items-start justify-between">
+                      <p className="text-xs font-bold uppercase tracking-wider text-gray-500">{item.label}</p>
+                      <Icon className={`h-4 w-4 ${item.accent}`} />
+                    </div>
+                    <div className="text-3xl font-bold text-white">{item.value}</div>
+                    <div className="mt-1 text-xs text-gray-400">{item.note}</div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </section>
+
+          <section className="grid grid-cols-1 gap-4 xl:grid-cols-[1.4fr_0.9fr]">
+            <Card className="border-[#333] bg-[#111]">
+              <CardHeader className="pb-4">
+                <div className="flex items-center justify-between gap-4">
+                  <div>
+                    <CardTitle className="text-white">Live Operational Focus</CardTitle>
+                    <CardDescription className="text-gray-400">The most important recommendations and signals are surfaced here.</CardDescription>
+                  </div>
+                  <Badge className="border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/10">
+                    {isLoading ? 'Syncing' : 'Live'}
+                  </Badge>
+                </div>
+              </CardHeader>
+              <CardContent className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {moduleCards.slice(0, 4).map((card) => {
+                  const Icon = card.icon;
+                  const clickable = Boolean(card.route);
+                  return (
+                    <div
+                      key={card.title}
+                      className={`rounded-xl border ${card.border} bg-[#151515] p-4 transition-colors ${clickable ? 'cursor-pointer hover:border-blue-500/40' : ''}`}
+                      onClick={clickable ? () => navigate(card.route) : undefined}
+                    >
+                      <div className="mb-3 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                          <Icon className={`h-4 w-4 ${card.accent}`} />
+                          <h3 className="font-semibold text-white">{card.title}</h3>
+                        </div>
+                        <Badge variant="outline" className="border-[#333] text-[10px] text-gray-400">
+                          {card.badge}
+                        </Badge>
+                      </div>
+                      <p className="mb-4 text-sm leading-6 text-gray-400">{card.summary}</p>
+                      <div className="space-y-2">
+                        {card.metrics.map((metric) => (
+                          <div key={metric.label} className="flex items-center justify-between text-xs">
+                            <span className="text-gray-500">{metric.label}</span>
+                            <span className="max-w-[60%] truncate font-semibold text-gray-100">{String(metric.value)}</span>
+                          </div>
+                        ))}
+                      </div>
+                      {clickable && (
+                        <div className="mt-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-400">
+                          Open module
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </CardContent>
+            </Card>
+
+            <Card className="border-[#333] bg-[#111]">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex flex-col gap-3 text-white sm:flex-row sm:items-center sm:justify-between">
+                  <span>Store Health Snapshot</span>
+                  <Badge className="w-fit border border-green-500/30 bg-green-500/10 text-green-300 hover:bg-green-500/10">
+                    {healthKpis.status}
+                  </Badge>
+                </CardTitle>
+                <CardDescription className="text-gray-400">Selected store: {selectedStoreId ? stores.find((store) => store.store_id === selectedStoreId)?.store_name || 'Store' : 'No store selected'}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="rounded-xl border border-[#222] bg-[#151515] p-4">
+                  <div className="flex items-end justify-between">
+                    <div>
+                      <div className="text-xs uppercase tracking-wider text-gray-500">Health score</div>
+                      <div className="text-4xl font-bold text-white">{healthKpis.score || '—'}</div>
+                    </div>
+                    <ShieldCheck className="h-7 w-7 text-green-400" />
+                  </div>
+                  <div className="mt-2 text-sm text-gray-400">{healthKpis.summary || 'No store health summary available yet.'}</div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="rounded-lg border border-[#222] bg-[#151515] p-3">
+                    <div className="text-[10px] uppercase tracking-wider text-gray-500">Attention queue</div>
+                    <div className="mt-1 text-2xl font-bold text-white">{healthKpis.attentionCount}</div>
+                  </div>
+                  <div className="rounded-lg border border-[#222] bg-[#151515] p-3">
+                    <div className="text-[10px] uppercase tracking-wider text-gray-500">Top risk</div>
+                    <div className="mt-1 text-sm font-semibold text-white">{firstText(healthKpis.topAttention?.issue, healthKpis.topAttention?.severity)}</div>
+                  </div>
+                  <div className="rounded-lg border border-[#222] bg-[#151515] p-3">
+                    <div className="text-[10px] uppercase tracking-wider text-gray-500">Last sync</div>
+                    <div className="mt-1 text-sm font-semibold text-white">{lastUpdated ? lastUpdated.toLocaleTimeString() : '—'}</div>
+                  </div>
+                </div>
+
+                {error && <div className="rounded-lg border border-red-500/20 bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</div>}
+              </CardContent>
+            </Card>
+          </section>
+
+          <section>
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <h2 className="text-lg font-bold text-white">Module Highlights</h2>
+                <p className="text-sm text-gray-400">Short summaries from the modules the team asked to see together.</p>
+              </div>
+              <Badge variant="outline" className="border-[#333] text-gray-400">
+                {isLoading ? 'Loading module data' : 'Module data ready'}
+              </Badge>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+              {moduleCards.slice(4).map((card) => {
+                const Icon = card.icon;
+                const clickable = Boolean(card.route);
+
+                return (
+                  <Card
+                    key={card.title}
+                    className={`border-[#333] bg-[#111] ${clickable ? 'cursor-pointer transition-colors hover:border-blue-500/40' : ''}`}
+                    onClick={clickable ? () => navigate(card.route) : undefined}
+                  >
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <Icon className={`h-4 w-4 ${card.accent}`} />
+                            <CardTitle className="text-base text-white">{card.title}</CardTitle>
+                          </div>
+                          <CardDescription className="text-gray-400">{card.summary}</CardDescription>
+                        </div>
+                        <Badge variant="outline" className="border-[#333] text-[10px] text-gray-400">
+                          {card.badge}
+                        </Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                      {card.metrics.map((metric) => (
+                        <div key={metric.label} className="flex items-center justify-between rounded-lg border border-[#222] bg-[#151515] px-3 py-2 text-sm">
+                          <span className="text-gray-400">{metric.label}</span>
+                          <span className="max-w-[65%] truncate font-semibold text-white">{String(metric.value)}</span>
+                        </div>
+                      ))}
+                      {clickable && (
+                        <div className="pt-1 text-xs font-semibold uppercase tracking-wider text-blue-400">
+                          Open module <ArrowRight className="inline-block h-3.5 w-3.5" />
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+            <Card className="border-[#333] bg-[#111]">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-white">
+                  <Truck className="h-4 w-4 text-cyan-400" /> Logistics Pipeline
+                </CardTitle>
+                <CardDescription className="text-gray-400">Active transfer summary and latest lane signal.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-gray-400">In transit</span>
+                  <span className="font-semibold text-white">{logisticsKpis.inTransit}</span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-gray-400">Delayed</span>
+                  <span className="font-semibold text-red-400">{logisticsKpis.delayed}</span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-gray-400">Top transfer</span>
+                  <span className="max-w-[60%] truncate font-semibold text-white">{firstText(logisticsKpis.topTransfer?.product, logisticsKpis.topTransfer?.destination)}</span>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-[#333] bg-[#111]">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-white">
+                  <Package className="h-4 w-4 text-yellow-400" /> Inventory Risk
+                </CardTitle>
+                <CardDescription className="text-gray-400">Current shortage, overstock, and spoilage exposure.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-gray-400">Shortage</span>
+                  <span className="font-semibold text-orange-400">{inventoryKpis.shortage}</span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-gray-400">Overstock</span>
+                  <span className="font-semibold text-yellow-400">{inventoryKpis.overstock}</span>
+                </div>
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-gray-400">Top insight</span>
+                  <span className="max-w-[60%] truncate font-semibold text-white">{firstText(inventoryKpis.topRisk?.ai_insight, inventoryKpis.topRisk?.driver_reason)}</span>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-[#333] bg-[#111]">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-white">
+                  <Clock className="h-4 w-4 text-fuchsia-400" /> Store Transactions
+                </CardTitle>
+                <CardDescription className="text-gray-400">Latest checkout feed from the selected site.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {checkoutKpis.latestTransactions.length > 0 ? checkoutKpis.latestTransactions.map((transaction) => (
+                  <div key={transaction.id} className="rounded-lg border border-[#222] bg-[#151515] p-3 text-sm">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="font-semibold text-white">{transaction.id}</span>
+                      <span className="text-gray-400">{transaction.lane}</span>
+                    </div>
+                    <div className="mt-1 flex items-center justify-between gap-3 text-xs text-gray-400">
+                      <span className="truncate">{firstText(transaction.customer, transaction.paymentMethod)}</span>
+                      <span className="font-semibold text-blue-300">{formatCurrency(transaction.total)}</span>
+                    </div>
+                  </div>
+                )) : (
+                  <div className="rounded-lg border border-[#222] bg-[#151515] p-3 text-sm text-gray-400">No transaction feed available yet.</div>
+                )}
+              </CardContent>
+            </Card>
+          </section>
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default DashboardPage;
