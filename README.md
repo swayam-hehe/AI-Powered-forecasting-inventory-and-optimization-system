@@ -119,3 +119,124 @@ Warehouse_Optimisation/
       weather_intelligence/
       federated/
   frontend/
+    public/
+    src/
+      app/
+      components/
+      services/
+```
+
+## Architecture
+
+### Smartstock Platform Flow
+
+```mermaid
+flowchart LR
+    A[Frontend Dashboard] --> B[Express Backend API]
+    B --> C[Operational Alerts]
+    B --> D[Stock Rebalancing]
+    B --> E[Logistics Module]
+    B --> F[Event Intelligence]
+    B --> G[Trend Intelligence]
+    B --> H[Weather Intelligence]
+    B --> I[Checkout Vision]
+    I --> J[YOLO + OCR + Multimodal Model]
+```
+
+### Checkout Vision Processing Flow
+
+```mermaid
+flowchart TD
+    A[User Opens Checkout Vision] --> B[Default Sample or Uploaded Image]
+    B --> C[Frontend Sends Image to Backend]
+    C --> D[POST /api/checkout-vision/analyze]
+    D --> E[Express Backend]
+    E --> F[Temporary Upload Storage]
+    F --> G[Python Inference Script infer.py]
+    G --> H[YOLO Product Detection]
+    H --> I[Detected Product Crops]
+    I --> J[EasyOCR Text Extraction]
+    I --> K[ResNet50 Image Encoder]
+    J --> L[DistilBERT Text Encoder]
+    K --> M[Feature Fusion]
+    L --> M
+    M --> N[Multimodal Classification]
+    N --> O[Annotated Image + Item Counts + OCR + Confidence]
+    O --> P[Frontend Dashboard Rendering]
+```
+
+## Checkout Vision Architecture
+
+Checkout Vision is integrated into the platform instead of running as a separate Flask demo.
+
+### Frontend flow
+
+- user opens `/checkout-vision`
+- a default sample image is preloaded for easy demo use
+- user can also upload a custom image
+- frontend sends the image to the backend
+- frontend renders the structured result
+
+### Backend flow
+
+- backend receives the uploaded image through `multipart/form-data`
+- image is stored temporarily
+- backend launches Python inference
+- Python returns JSON to the backend
+- backend sends the JSON to the frontend
+
+### Inference flow
+
+- YOLO detects product regions
+- EasyOCR extracts packaging text
+- multimodal classifier combines image and text signals
+- final labels and confidences are returned
+
+### API endpoint
+
+`POST /api/checkout-vision/analyze`
+
+Request field:
+
+- `image`
+
+Successful response includes:
+
+- `image_name`
+- `annotated_base64`
+- `detections`
+- `item_counts`
+
+## Checkout Vision Setup
+
+To run Checkout Vision successfully, the following assets must exist locally inside:
+
+`backend/ml/checkout_vision/`
+
+Required files:
+
+- `infer.py`
+- `pipeline.py`
+- `multimodal_classifier.py`
+- `labels.json`
+- `weights/`
+
+The `weights/` folder contains the trained model artifacts and is intentionally excluded from git.
+
+## Environment Configuration
+
+Create:
+
+`backend/.env.local`
+
+You can start from:
+
+`backend/.env.example`
+
+Example values:
+
+```env
+CHECKOUT_VISION_PYTHON=<path-to-python-with-vision-dependencies>
+CHECKOUT_VISION_TIMEOUT_MS=120000
+```
+
