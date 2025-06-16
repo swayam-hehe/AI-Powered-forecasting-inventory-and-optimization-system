@@ -240,3 +240,124 @@ CHECKOUT_VISION_PYTHON=<path-to-python-with-vision-dependencies>
 CHECKOUT_VISION_TIMEOUT_MS=120000
 ```
 
+`CHECKOUT_VISION_PYTHON` should point to a Python environment that already has:
+
+- ultralytics
+- easyocr
+- torch
+- torchvision
+- transformers
+- numpy
+- opencv-python
+- Pillow
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 18 or later
+- npm
+- Python 3.10 or later
+- local model weights for Checkout Vision
+
+### Install backend dependencies
+
+```powershell
+cd backend
+npm install
+```
+
+### Install frontend dependencies
+
+```powershell
+cd ../frontend
+npm install
+```
+
+### Start the backend
+
+```powershell
+cd ../backend
+npm start
+```
+
+Backend runs on:
+
+`http://localhost:3001`
+
+### Start the frontend
+
+Open a second terminal:
+
+```powershell
+cd frontend
+npm run dev
+```
+
+Frontend runs on:
+
+`http://localhost:5173`
+
+### Open Checkout Vision
+
+```text
+http://localhost:5173/checkout-vision
+```
+
+The page loads a default sample image and can automatically run analysis when opened.
+
+## Recommended Demo Flow
+
+If you are presenting Smartstock, a good walkthrough is:
+
+1. open the alerts or operations workspace to show the platform context
+2. open `Checkout Vision` from the sidebar
+3. show the default `multiproduct.png` sample
+4. explain the detection, OCR, and multimodal classification pipeline
+5. point out the annotated image, item counts, OCR evidence, and confidence values
+6. explain how the output can support shrinkage reduction and inventory verification
+
+## Why This Project Matters
+
+Smartstock is not only a dashboard project and not only a machine learning project. Its real value is in connecting operational software with AI inference in a form that looks closer to a deployable internal platform.
+
+The project demonstrates:
+
+- applied AI inside a warehouse workflow
+- separation of frontend, backend, and ML concerns
+- practical use of computer vision for retail operations
+- extensibility for future automation and decision support
+
+## Current Limitations
+
+Like any applied prototype, Smartstock has some current limits:
+
+- checkout vision depends on locally available trained weights
+- inference quality depends on image quality, product coverage, and OCR clarity
+- results are not yet persisted in a database as historical audit records
+- live video processing is not implemented yet
+- exact original training dataset statistics for the multimodal model are not fully documented in this deployment branch
+
+## Future Improvements
+
+Planned or possible next steps include:
+
+- map model outputs directly to warehouse SKU IDs
+- save inference results for audit history
+- support multiple default demo images
+- extend image support to live video streams
+- connect checkout detections to alerts and downstream actions
+- add model monitoring and packaging-drift detection
+- improve operational recommendations using the detected checkout results
+
+## Additional Documentation
+
+Detailed Checkout Vision integration notes:
+
+- `MULTIMODAL_CHECKOUT_VISION_INTEGRATION.md`
+
+Review and viva support material:
+
+- `WAREHOUSE_PROJECT_REVIEW_SCRIPT.docx`
+
+
